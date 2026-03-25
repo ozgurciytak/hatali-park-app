@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Hatali Park</string>
+    <string name="title_activity_main">Hatali Park</string>
+    <string name="package_name">com.ozgur.hataliparkapp</string>
+    <string name="custom_url_scheme">com.ozgur.hataliparkapp</string>
+</resources>
