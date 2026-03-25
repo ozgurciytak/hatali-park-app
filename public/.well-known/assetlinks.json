@@ -1,0 +1,9 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.ozgur.hataliparkapp",
+    "sha256_cert_fingerprints":
+    ["a4715169ce3ba45360356cd7c4e5bc168b283c52e292e740bf16f4a662ce13dc"]
+  }
+}]
