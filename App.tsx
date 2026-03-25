@@ -7,7 +7,8 @@ import * as SplashScreen from 'expo-splash-screen';
 import { useFonts, Outfit_400Regular, Outfit_600SemiBold, Outfit_700Bold } from '@expo-google-fonts/outfit';
 import { AppNavigator } from './src/AppNavigator';
 
-SplashScreen.preventAutoHideAsync();
+// Removed for troubleshooting
+// SplashScreen.preventAutoHideAsync();
 
 export default function App() {
   const [fontsLoaded] = useFonts({
