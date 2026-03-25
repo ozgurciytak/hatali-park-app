@@ -12,6 +12,9 @@
     "ws": "./src/shims/ws.js"
   },
   "dependencies": {
+    "@capacitor/android": "^8.3.0",
+    "@capacitor/cli": "^8.3.0",
+    "@capacitor/core": "^8.3.0",
     "@expo-google-fonts/outfit": "0.4.3",
     "@expo/metro-runtime": "^55.0.6",
     "@react-navigation/bottom-tabs": "7.2.0",
