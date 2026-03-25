@@ -16,15 +16,21 @@ export default function App() {
     'Outfit-Bold': Outfit_700Bold,
   });
 
+  useEffect(() => {
+    // Force hide splash screen after 5 seconds if fonts don't load
+    const timer = setTimeout(async () => {
+      await SplashScreen.hideAsync().catch(() => {});
+    }, 5000);
+    return () => clearTimeout(timer);
+  }, []);
+
   const onLayoutRootView = useCallback(async () => {
     if (fontsLoaded) {
-      await SplashScreen.hideAsync();
+      await SplashScreen.hideAsync().catch(() => {});
     }
   }, [fontsLoaded]);
 
-  if (!fontsLoaded) {
-    return null;
-  }
+  // Removed "if (!fontsLoaded) return null" to prevent blank screen
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
