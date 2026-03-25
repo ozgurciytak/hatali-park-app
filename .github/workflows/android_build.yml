@@ -18,17 +18,29 @@ jobs:
           distribution: 'microsoft'
       - name: Install dependencies
         run: npm install --legacy-peer-deps
-      - name: Build Web Assets
-        run: npm run build
-      - name: Sync Capacitor
-        run: npx cap sync
+      - name: Build Web Assets and Sync Capacitor
+        run: |
+          npm run build
+          npm run sync
       - name: Build APK (Gradle)
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleRelease
-      - name: Upload APK
+          ./gradlew assembleDebug
+      - name: Prepare APK for Easy Download
+        run: |
+          FILE=$(ls android/app/build/outputs/apk/debug/*.apk | head -n 1)
+          cp "$FILE" HataliPark-TEST.apk
+          echo "APK_PATH=HataliPark-TEST.apk" >> $GITHUB_ENV
+      - name: Upload to Transfer.sh (Direct Link)
+        run: |
+          LINK=$(curl -s --upload-file ./HataliPark-TEST.apk https://transfer.sh/HataliPark-TEST.apk)
+          echo "### 🚀 Test APK İndirme Bağlantısı" >> $GITHUB_STEP_SUMMARY
+          echo "- **Direkt İndirme Linki:** $LINK/download" >> $GITHUB_STEP_SUMMARY
+          echo "- **DİKKAT:** 'Paket geçersiz' hatası alıyorsanız, lütfen önce telefonunuzdaki eski 'Hatalı Park' uygulamasını kaldırın (Expo Go dahil)." >> $GITHUB_STEP_SUMMARY
+          echo "DIRECT_LINK=$LINK/download" >> $GITHUB_ENV
+      - name: Upload Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: app-release-apk
-          path: android/app/build/outputs/apk/release/*.apk
+          name: HataliPark-TEST-APK
+          path: HataliPark-TEST.apk
