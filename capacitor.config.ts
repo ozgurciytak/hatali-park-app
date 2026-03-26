@@ -5,7 +5,7 @@ const config: CapacitorConfig = {
   appName: 'Hatali Park',
   webDir: 'dist',
   server: {
-    androidScheme: 'https'
+    androidScheme: 'http'
   }
 };
 
