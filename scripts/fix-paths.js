@@ -11,6 +11,11 @@ if (fs.existsSync(filePath)) {
   // Handles href="/..." and src="/..." with either single or double quotes
   content = content.replace(/(href|src)=["']\/([^"']+)["']/g, '$1="./$2"');
   
+  // Add <base href="./"> to head if not present
+  if (!content.includes('<base href="./">')) {
+    content = content.replace('<head>', '<head>\n    <base href="./">');
+  }
+
   // Fix potential double relative paths if script is run twice
   content = content.replace(/\.\/\.\//g, './');
   
