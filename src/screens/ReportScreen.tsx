@@ -11,6 +11,7 @@ import { Input } from '../components/Input';
 import Toast from 'react-native-toast-message';
 import { DatabaseService } from '../services/DatabaseService';
 import { supabase } from '../services/supabaseClient';
+import { AdBanner } from '../components/AdBanner';
 
 const IHLAL_NEDENLERI = [
   'Engelli yeri işgali',
@@ -193,6 +194,8 @@ export const ReportScreen = ({ navigation }: any) => {
         Plaka bilgisini girin, ihlal nedenini ve konusunu seçin, aracın fotoğrafını çekin.
       </Text>
 
+      <AdBanner />
+
       {/* Fotoğraf */}
       <View style={styles.imageSection}>
         {image ? (
@@ -254,8 +257,8 @@ export const ReportScreen = ({ navigation }: any) => {
         style={styles.submitButton}
       />
       <Button 
-        title="Rapor Geçmişim" 
-        onPress={() => (navigation as any).navigate('History')} 
+        title="Bana Gelen Şikayetler" 
+        onPress={() => (navigation as any).navigate('MyComplaints')} 
         variant="outline"
         style={styles.historyButton}
       />

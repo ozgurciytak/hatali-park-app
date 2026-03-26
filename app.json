@@ -31,7 +31,14 @@
       "baseUrl": "./"
     },
     "plugins": [
-      "expo-asset"
+      "expo-asset",
+      "expo-notifications",
+      [
+        "expo-location",
+        {
+          "locationAlwaysAndWhenInUsePermission": "Allow Hatalı Park to use your location."
+        }
+      ]
     ],
     "extra": {
       "eas": {

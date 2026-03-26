@@ -36,6 +36,11 @@ export const Typography = {
     fontSize: 24,
     color: Colors.text,
   },
+  h3: {
+    fontFamily: 'Outfit-SemiBold',
+    fontSize: 20,
+    color: Colors.text,
+  },
   body: {
     fontFamily: 'Outfit-Regular',
     fontSize: 16,

@@ -7,6 +7,8 @@ import { Input } from '../components/Input';
 import Toast from 'react-native-toast-message';
 
 import { AuthService } from '../services/AuthService';
+import { supabase } from '../services/supabaseClient';
+import { DatabaseService } from '../services/DatabaseService';
 
 export const LoginScreen = ({ navigation }: any) => {
   const [email, setEmail] = useState('');
@@ -34,13 +36,31 @@ export const LoginScreen = ({ navigation }: any) => {
         text2: error.message,
       });
     } else {
+      // Engelli kontrolü
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('is_banned')
+        .eq('id', data.user?.id)
+        .single();
+      
+      if (profile?.is_banned) {
+        await AuthService.signOut();
+        Toast.show({
+          type: 'error',
+          text1: 'Hesabınız Engellendi',
+          text2: 'Lütfen sistem yöneticisi ile iletişime geçin.',
+        });
+        return;
+      }
+
       const role = data.user?.user_metadata?.role;
       console.log('User logged in with role:', role);
 
+      const welcomeMsg = role === 'admin' ? 'Yönetici olarak giriş yapıldı.' : 'Başarıyla giriş yapıldı.';
       Toast.show({
         type: 'success',
         text1: 'Hoş Geldiniz',
-        text2: role === 'admin' ? 'Yönetici olarak giriş yapıldı.' : 'Başarıyla giriş yapıldı.',
+        text2: welcomeMsg,
       });
       navigation.navigate('Main');
     }

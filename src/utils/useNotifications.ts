@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../services/supabaseClient';
-import { DatabaseService, ParkingReport } from '../services/DatabaseService';
+import { DatabaseService } from '../services/DatabaseService';
 import { useNavigation } from '@react-navigation/native';
 import Toast from 'react-native-toast-message';
 
@@ -12,29 +12,24 @@ export const useNotifications = () => {
     const fetchUser = async () => {
       const { data } = await supabase.auth.getUser();
       if (data.user) {
-        console.log('Kullanıcı metadata:', data.user.user_metadata);
         setUserMetadata(data.user.user_metadata);
       }
     };
     fetchUser();
   }, []);
 
+  // Plate-specific notifications (for car owners)
   useEffect(() => {
     if (userMetadata?.role === 'owner') {
       let plate = userMetadata?.plate;
-      
-      // Fallback: Metadata'da plate yoksa adresten çıkarmaya çalış (Eski hesaplar için)
       if (!plate && userMetadata?.address?.startsWith('Araç: ')) {
         plate = userMetadata.address.replace('Araç: ', '');
       }
 
       if (plate) {
-        console.log(`Bildirimler dinleniyor: ${plate}`);
-        
         const subscription = DatabaseService.subscribeToPlateReports(
           plate,
           (report) => {
-            console.log('Yeni rapor alındı:', report);
             Toast.show({
               type: 'info',
               text1: '⚠️ Hatalı Park Bildirimi',
@@ -53,9 +48,64 @@ export const useNotifications = () => {
             if (sub) supabase.removeChannel(sub);
           });
         };
-      } else {
-        console.log('Araç sahibi ama plaka bilgisi bulunamadı.');
       }
+    }
+  }, [userMetadata, navigation]);
+
+  // General / Admin notifications
+  useEffect(() => {
+    const subPromise = DatabaseService.subscribeToGeneralNotifications((notif) => {
+      let shouldShow = false;
+      if (notif.type === 'bulk') shouldShow = true;
+      else if (notif.type === 'region') {
+        if (notif.province === userMetadata?.province && 
+           (!notif.district || notif.district === userMetadata?.district)) {
+          shouldShow = true;
+        }
+      } else if (notif.type === 'plate' && notif.target_id === userMetadata?.plate) {
+        shouldShow = true;
+      }
+
+      if (shouldShow) {
+        Toast.show({
+          type: 'error',
+          text1: `📢 ${notif.title}`,
+          text2: notif.message,
+          visibilityTime: 15000,
+        });
+      }
+    });
+
+    return () => {
+      subPromise.then(sub => {
+        if (sub) supabase.removeChannel(sub);
+      });
+    };
+  }, [userMetadata]);
+
+  // Admin Complaint notifications
+  useEffect(() => {
+    if (userMetadata?.role === 'admin') {
+      const sub = supabase
+        .channel('admin_complaints')
+        .on(
+          'postgres_changes',
+          { event: 'INSERT', schema: 'public', table: 'complaints' },
+          (payload) => {
+            Toast.show({
+              type: 'info',
+              text1: '📩 Yeni Destek Talebi',
+              text2: `${payload.new.user_name}: ${payload.new.subject}`,
+              onPress: () => {
+                navigation.navigate('AdminComplaints');
+                Toast.hide();
+              }
+            });
+          }
+        )
+        .subscribe();
+      
+      return () => { supabase.removeChannel(sub); };
     }
   }, [userMetadata, navigation]);
 };

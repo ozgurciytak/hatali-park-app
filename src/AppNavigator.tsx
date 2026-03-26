@@ -5,6 +5,8 @@ import { LoginScreen } from './screens/LoginScreen';
 import { RegisterScreen } from './screens/RegisterScreen';
 import { NotificationScreen } from './screens/NotificationScreen';
 import { MyComplaintsScreen } from './screens/MyComplaintsScreen';
+import { ComplaintsScreen } from './screens/ComplaintsScreen';
+import { ComplaintDetailScreen } from './screens/ComplaintDetailScreen';
 import { MainTabNavigator } from './MainTabNavigator';
 import { useNotifications } from './utils/useNotifications';
 
@@ -43,6 +45,30 @@ export const AppNavigator = () => {
               headerShown: true, 
               title: 'Uyarı Bildirimi',
               presentation: 'modal'
+            }} 
+          />
+          <Stack.Screen 
+            name="AdminComplaints" 
+            component={ComplaintsScreen} 
+            options={{ 
+              headerShown: true, 
+              title: 'Gelen Şikayetler',
+            }} 
+          />
+          <Stack.Screen 
+            name="UserComplaints" 
+            component={ComplaintsScreen} 
+            options={{ 
+              headerShown: true, 
+              title: 'Destek Taleplerim',
+            }} 
+          />
+          <Stack.Screen 
+            name="ComplaintDetail" 
+            component={ComplaintDetailScreen} 
+            options={{ 
+              headerShown: true, 
+              title: 'Destek Detayı',
             }} 
           />
         </Stack.Navigator>

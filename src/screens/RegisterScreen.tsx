@@ -7,6 +7,10 @@ import { Input } from '../components/Input';
 import { AuthService } from '../services/AuthService';
 import { DatabaseService } from '../services/DatabaseService';
 
+import { Select } from '../components/Select';
+import { TURKISH_LOCATIONS, Province, District } from '../utils/locations';
+import { validateTCNo, validatePhone, validateEmail } from '../utils/validation';
+
 type Role = 'user' | 'owner';
 
 export const RegisterScreen = ({ navigation }: any) => {
@@ -18,6 +22,9 @@ export const RegisterScreen = ({ navigation }: any) => {
   const [tcNo, setTcNo] = useState('');
   const [address, setAddress] = useState('');
   const [plate, setPlate] = useState('');
+  const [province, setProvince] = useState('');
+  const [district, setDistrict] = useState('');
+  const [neighborhood, setNeighborhood] = useState('');
   const [loading, setLoading] = useState(false);
 
   const formatPlate = (raw: string) => {
@@ -50,17 +57,33 @@ export const RegisterScreen = ({ navigation }: any) => {
     const userValid = baseValid && address;
     const ownerValid = baseValid && plate;
 
-    if (role === 'user' && !userValid) {
-      Toast.show({ type: 'error', text1: 'Hata', text2: 'Lütfen tüm alanları doldurun.' });
+    if (role === 'user' && (!userValid || !province || !district || !neighborhood)) {
+      Toast.show({ type: 'error', text1: 'Hata', text2: 'Lütfen tüm alanları (il, ilçe, mahalle dahil) doldurun.' });
       return;
     }
-    if (role === 'owner' && !ownerValid) {
-      Toast.show({ type: 'error', text1: 'Hata', text2: 'Lütfen tüm alanları doldurun.' });
+    if (role === 'owner' && (!ownerValid || !province || !district || !neighborhood)) {
+      Toast.show({ type: 'error', text1: 'Hata', text2: 'Lütfen tüm alanları (il, ilçe, mahalle dahil) doldurun.' });
       return;
     }
 
-    if (tcNo.length !== 11 || !/^\d+$/.test(tcNo)) {
-      Toast.show({ type: 'error', text1: 'Hata', text2: 'TC Kimlik No 11 haneli rakamlardan oluşmalıdır.' });
+    if (!validateEmail(email)) {
+      Toast.show({ type: 'error', text1: 'Hata', text2: 'Geçersiz e-posta formatı.' });
+      return;
+    }
+
+    if (!validatePhone(phone)) {
+      Toast.show({ type: 'error', text1: 'Hata', text2: 'Geçersiz telefon formatı (05XX...).' });
+      return;
+    }
+
+    if (!validateTCNo(tcNo)) {
+      Toast.show({ type: 'error', text1: 'Hata', text2: 'TC Kimlik No geçersiz or yanlış formatta.' });
+      return;
+    }
+
+    const { isBanned } = await DatabaseService.checkBannedInfo(email, phone, tcNo);
+    if (isBanned) {
+      Toast.show({ type: 'error', text1: 'Engellendiniz', text2: 'Bu bilgilere ait bir hesap sistem tarafından engellenmiştir. Yeni kayıt yapılamaz.' });
       return;
     }
 
@@ -75,7 +98,19 @@ export const RegisterScreen = ({ navigation }: any) => {
 
     setLoading(true);
     const addressValue = role === 'user' ? address : `Araç: ${plate}`;
-    const { error } = await AuthService.signUp(email, password, fullName, phone, tcNo, addressValue, role, role === 'owner' ? plate : undefined);
+    const { error } = await AuthService.signUp(
+      email,
+      password,
+      fullName,
+      phone,
+      tcNo,
+      addressValue,
+      role,
+      role === 'owner' ? plate : undefined,
+      province,
+      district,
+      neighborhood
+    );
     setLoading(false);
 
     if (error) {
@@ -144,6 +179,42 @@ export const RegisterScreen = ({ navigation }: any) => {
             onChangeText={setPhone}
             placeholder="05XX XXX XX XX"
             keyboardType="phone-pad"
+          />
+
+          <Select
+            label="İl"
+            value={province}
+            placeholder="İl seçin"
+            options={TURKISH_LOCATIONS}
+            onSelect={(item) => {
+              setProvince(item.name);
+              setDistrict('');
+              setNeighborhood('');
+            }}
+          />
+
+          <Select
+            label="İlçe"
+            value={district}
+            placeholder="İlçe seçin"
+            disabled={!province}
+            options={TURKISH_LOCATIONS.find((p) => p.name === province)?.districts || []}
+            onSelect={(item) => {
+              setDistrict(item.name);
+              setNeighborhood('');
+            }}
+          />
+
+          <Select
+            label="Mahalle"
+            value={neighborhood}
+            placeholder="Mahalle seçin"
+            disabled={!district}
+            options={
+              TURKISH_LOCATIONS.find((p) => p.name === province)
+                ?.districts.find((d) => d.name === district)?.neighborhoods || []
+            }
+            onSelect={(item) => setNeighborhood(item.name)}
           />
 
           {/* Kullanıcıya özel alan */}
