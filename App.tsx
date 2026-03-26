@@ -1,4 +1,3 @@
-import { View, Text } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import React, { useCallback, useEffect } from 'react';
 import { StatusBar } from 'expo-status-bar';
@@ -36,9 +35,6 @@ export default function App() {
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <View style={{ position: 'absolute', top: 50, left: 10, zIndex: 999 }}>
-        <Text style={{ backgroundColor: 'red', color: 'white', padding: 5 }}>DEBUG: APP RUNNING v14</Text>
-      </View>
       <SafeAreaProvider onLayout={onLayoutRootView}>
         <AppNavigator />
         <StatusBar style="auto" />
