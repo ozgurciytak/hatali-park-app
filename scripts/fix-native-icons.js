@@ -22,6 +22,15 @@ folders.forEach(folder => {
     // Overwrite specific names
     iconNames.forEach(icon => {
       const target = path.join(folderPath, icon);
+      // FIRST: Check if an XML version exists and delete it to prevent "Duplicate resources" error
+      const xmlTarget = target.replace('.png', '.xml');
+      if (fs.existsSync(xmlTarget)) {
+        try {
+          fs.unlinkSync(xmlTarget);
+          console.log(`🗑️ Deleted duplicate XML: ${folder}/${path.basename(xmlTarget)}`);
+        } catch (err) {}
+      }
+
       try {
         if (fs.existsSync(target)) {
            fs.copyFileSync(logoPath, target);
@@ -37,6 +46,13 @@ folders.forEach(folder => {
     fs.readdirSync(folderPath).forEach(file => {
       if (file.toLowerCase().includes('launcher') && file.endsWith('.png')) {
         const target = path.join(folderPath, file);
+        // Clean up XML counterpart here too
+        const xmlFile = file.replace('.png', '.xml');
+        const xmlTarget = path.join(folderPath, xmlFile);
+        if (fs.existsSync(xmlTarget)) {
+           try { fs.unlinkSync(xmlTarget); } catch(e) {}
+        }
+        
         fs.copyFileSync(logoPath, target);
         console.log(`✅ Overwrote legacy launcher: ${folder}/${file}`);
       }
