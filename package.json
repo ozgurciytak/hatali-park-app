@@ -8,9 +8,9 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "build": "npx expo export",
-    "postbuild": "node scripts/fix-paths.js",
+    "postbuild": "node scripts/fix-paths.js && node scripts/fix-native-icons.js",
     "sync": "npx cap sync",
-    "android:build": "npm run build && npm run sync && cd android && ./gradlew assembleDebug"
+    "android:build": "npm run build && npm run sync && node scripts/fix-native-icons.js && cd android && ./gradlew assembleDebug"
   },
   "browser": {
     "ws": "./src/shims/ws.js"
