@@ -5,7 +5,8 @@ const config: CapacitorConfig = {
   appName: 'Hatali Park',
   webDir: 'dist',
   server: {
-    androidScheme: 'http'
+    androidScheme: 'https',
+    allowNavigation: ['dsnsxdutntllcvcproki.supabase.co']
   },
   plugins: {
     CapacitorHttp: {
