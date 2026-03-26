@@ -1,10 +1,52 @@
--- 1. Profiles Tablosu Güncellemesi
-ALTER TABLE profiles ADD COLUMN IF NOT EXISTS is_admin BOOLEAN DEFAULT FALSE;
-ALTER TABLE profiles ADD COLUMN IF NOT EXISTS is_banned BOOLEAN DEFAULT FALSE;
-ALTER TABLE profiles ADD COLUMN IF NOT EXISTS tc_no TEXT;
-ALTER TABLE profiles ADD COLUMN IF NOT EXISTS province TEXT;
-ALTER TABLE profiles ADD COLUMN IF NOT EXISTS district TEXT;
-ALTER TABLE profiles ADD COLUMN IF NOT EXISTS neighborhood TEXT;
+-- 1. Profiles Tablosu ve Otomatik Senkronizasyon
+CREATE TABLE IF NOT EXISTS public.profiles (
+    id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
+    email TEXT,
+    full_name TEXT,
+    phone_number TEXT,
+    tc_no TEXT,
+    province TEXT,
+    district TEXT,
+    neighborhood TEXT,
+    address TEXT,
+    plate TEXT,
+    role TEXT,
+    is_admin BOOLEAN DEFAULT FALSE,
+    is_banned BOOLEAN DEFAULT FALSE,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+--auth.users tablosuna yeni bir kullanıcı eklendiğinde profiles tablosuna da ekleyen trigger
+CREATE OR REPLACE FUNCTION public.handle_new_user()
+RETURNS TRIGGER AS $$
+BEGIN
+    INSERT INTO public.profiles (id, email, full_name, phone_number, tc_no, address, role, plate, province, district, neighborhood, is_admin)
+    VALUES (
+        new.id, 
+        new.email, 
+        new.raw_user_meta_data->>'full_name',
+        new.raw_user_meta_data->>'phone_number',
+        new.raw_user_meta_data->>'tc_no',
+        new.raw_user_meta_data->>'address',
+        new.raw_user_meta_data->>'role',
+        new.raw_user_meta_data->>'plate',
+        new.raw_user_meta_data->>'province',
+        new.raw_user_meta_data->>'district',
+        new.raw_user_meta_data->>'neighborhood',
+        new.email = 'admin@bilhiz.com'
+    );
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
+
+DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
+CREATE TRIGGER on_auth_user_created
+    AFTER INSERT ON auth.users
+    FOR EACH ROW EXECUTE FUNCTION public.handle_new_user();
+
+-- Sütunların varlığını garanti et
+ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS is_admin BOOLEAN DEFAULT FALSE;
+ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS is_banned BOOLEAN DEFAULT FALSE;
 
 -- 2. Reklamlar Tablosu
 CREATE TABLE IF NOT EXISTS ads (
