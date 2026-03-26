@@ -207,6 +207,28 @@ export const DatabaseService = {
     return { data, error };
   },
 
+  async uploadAdImage(uri: string, fileName: string) {
+    const formData = new FormData();
+    formData.append('file', {
+      uri,
+      name: fileName,
+      type: 'image/jpeg',
+    } as any);
+
+    const { data, error } = await supabase.storage
+      .from('ads')
+      .upload(fileName, formData);
+    
+    if (data) {
+      const { data: urlData } = supabase.storage
+        .from('ads')
+        .getPublicUrl(fileName);
+      return { publicUrl: urlData.publicUrl, error: null };
+    }
+    
+    return { publicUrl: null, error };
+  },
+
   async saveAd(ad: Ad) {
     const { data, error } = await supabase
       .from('ads')
