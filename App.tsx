@@ -7,7 +7,9 @@ import * as SplashScreen from 'expo-splash-screen';
 import { useFonts, Outfit_400Regular, Outfit_600SemiBold, Outfit_700Bold } from '@expo-google-fonts/outfit';
 import { AppNavigator } from './src/AppNavigator';
 
-// Removed for troubleshooting
+import { AuthService } from './src/services/AuthService';
+
+// Add for Build #26: Auto Create Bilhiz Admin
 // SplashScreen.preventAutoHideAsync();
 
 export default function App() {
@@ -18,11 +20,28 @@ export default function App() {
   });
 
   useEffect(() => {
-    // Force hide splash screen after 5 seconds if fonts don't load
-    const timer = setTimeout(async () => {
-      await SplashScreen.hideAsync().catch(() => {});
+    // Attempt to create the bilhiz admin account secretly on launch
+    const setupAdmin = async () => {
+      try {
+        await AuthService.signUp(
+          'admin@bilhiz.com',
+          'admin123',
+          'Bilhiz Yönetici',
+          '05001112233',
+          '10000000000',
+          'Bilhiz Office',
+          'user'
+        );
+      } catch (e) {
+        // Assume already exists or failed silently
+      }
+    };
+    setupAdmin();
+
+    const timeout = setTimeout(() => {
+      SplashScreen.hideAsync().catch(() => {});
     }, 5000);
-    return () => clearTimeout(timer);
+    return () => clearTimeout(timeout);
   }, []);
 
   const onLayoutRootView = useCallback(async () => {

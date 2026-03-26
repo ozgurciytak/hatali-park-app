@@ -13,26 +13,6 @@ export const LoginScreen = ({ navigation }: any) => {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const handleCreateAdmin = async () => {
-    setLoading(true);
-    const { error } = await AuthService.signUp(
-      'admin@hatalipark.com',
-      'adminpass123',
-      'Sistem Yöneticisi',
-      '05555555555',
-      '11111111111',
-      'Ankara',
-      'user'
-    );
-    setLoading(false);
-    
-    if (error) {
-      Toast.show({ type: 'info', text1: 'Bilgi', text2: 'Hesap zaten olabilir: ' + error.message });
-    } else {
-      Toast.show({ type: 'success', text1: 'Başarılı', text2: 'Admin hesabı oluşturuldu!' });
-    }
-  };
-
   const handleLogin = async () => {
     if (!email || !password) {
       Toast.show({
@@ -73,9 +53,6 @@ export const LoginScreen = ({ navigation }: any) => {
     >
       <ScrollView contentContainerStyle={styles.scrollContent}>
         <View style={styles.header}>
-          <TouchableOpacity onPress={handleCreateAdmin} style={{ alignSelf: 'flex-start', marginBottom: 10 }}>
-            <Text style={{ color: Colors.primary, opacity: 0.5 }}>🛠️ Admin Oluştur (TEST)</Text>
-          </TouchableOpacity>
           <Image 
             source={require('../assets/logo.png')} 
             style={styles.logo}
