@@ -4,6 +4,15 @@ const path = require('path');
 const logoPath = path.join(__dirname, '..', 'assets', 'logo.png');
 const resDir = path.join(__dirname, '..', 'android', 'app', 'src', 'main', 'res');
 
+// Remove modern anydpi XML definitions that override our PNG icons
+['mipmap-anydpi-v26', 'mipmap-anydpi-v33', 'mipmap-anydpi'].forEach(dirName => {
+  const dirPath = path.join(resDir, dirName);
+  if (fs.existsSync(dirPath)) {
+    fs.rmSync(dirPath, { recursive: true, force: true });
+    console.log(`🗑️ Deleted ${dirName} to prevent adaptive icon override`);
+  }
+});
+
 const iconNames = ['ic_launcher.png', 'ic_launcher_round.png', 'ic_launcher_foreground.png', 'ic_launcher_background.png'];
 const folders = [
   'mipmap-hdpi', 'mipmap-mdpi', 'mipmap-xhdpi', 'mipmap-xxhdpi', 'mipmap-xxxhdpi',
